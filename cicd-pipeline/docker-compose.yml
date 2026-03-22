@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      target: production
+    container_name: cicd-demo-app
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - ENVIRONMENT=development
+      - APP_VERSION=local
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Run tests in isolated container
+  test:
+    build:
+      context: .
+      target: tester
+    container_name: cicd-demo-tests
+    profiles: ["test"]   # Only runs with: docker compose --profile test up
